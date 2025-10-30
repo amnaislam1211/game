@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catch the Stars</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+        height: 100vh;
+        background: linear-gradient(180deg, #0b3d91, #1e90ff);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+        overflow: hidden;
+        font-family: sans-serif;
+        touch-action: none;
+    }
+
+    h1 { color: white; text-align:center; margin: 15px; }
+    #score { color:white; font-size:1.5rem; margin-bottom:10px; }
+
+    #gameArea {
+        position: relative;
+        width: 100%;
+        height: 80vh;
+        background: transparent;
+        overflow: hidden;
+    }
+
+    .star {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        background: yellow;
+        clip-path: polygon(
+            50% 0%, 61% 35%, 98% 35%, 
+            68% 57%, 79% 91%, 50% 70%, 
+            21% 91%, 32% 57%, 2% 35%, 
+            39% 35%
+        );
+    }
+
+    #basket {
+        position: absolute;
+        bottom: 10px;
+        width: 80px;
+        height: 40px;
+        background: #ff6347;
+        border-radius: 20px 20px 0 0;
+    }
+</style>
+</head>
+<body>
+
+<h1>Catch the Stars!</h1>
+<div id="score">Score: 0</div>
+<div id="gameArea">
+    <div id="basket"></div>
+</div>
+
+<script>
+const gameArea = document.getElementById('gameArea');
+const basket = document.getElementById('basket');
+const scoreDisplay = document.getElementById('score');
+let score = 0;
+let basketX = window.innerWidth / 2 - 40;
+
+// Basket movement
+function moveBasket(e) {
+    let touchX = e.touches ? e.touches[0].clientX : e.clientX;
+    basketX = touchX - 40;
+    if (basketX < 0) basketX = 0;
+    if (basketX > window.innerWidth - 80) basketX = window.innerWidth - 80;
+    basket.style.left = basketX + 'px';
+}
+
+document.addEventListener('mousemove', moveBasket);
+document.addEventListener('touchmove', moveBasket);
+
+// Spawn falling stars
+function createStar() {
+    const star = document.createElement('div');
+    star.classList.add('star');
+    star.style.left = Math.random() * (window.innerWidth - 30) + 'px';
+    star.style.top = '0px';
+    gameArea.appendChild(star);
+
+    let speed = Math.random() * 3 + 2; // falling speed
+
+    function fall() {
+        let starY = parseFloat(star.style.top);
+        starY += speed;
+        star.style.top = starY + 'px';
+
+        // Collision detection
+        const starRect = star.getBoundingClientRect();
+        const basketRect = basket.getBoundingClientRect();
+        if (!(starRect.right < basketRect.left || 
+              starRect.left > basketRect.right || 
+              starRect.bottom < basketRect.top || 
+              starRect.top > basketRect.bottom)) {
+            score++;
+            scoreDisplay.textContent = "Score: " + score;
+            star.remove();
+            return;
+        }
+
+        // Remove star if it falls out of screen
+        if (starY > gameArea.clientHeight) {
+            star.remove();
+            return;
+        }
+
+        requestAnimationFrame(fall);
+    }
+
+    requestAnimationFrame(fall);
+}
+
+// Spawn stars every 1 second
+setInterval(createStar, 1000);
+
+</script>
+</body>
+</html>
+
+
